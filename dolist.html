@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My do list </title>
+    <style>
+        body {
+            background-color: rgb(77, 76, 76);
+        }
+        .container {
+            background-color: white;
+            display: block;
+            padding: 50px;
+            border: 1px solid gray;
+            border-radius: 15px;
+            box-shadow: inset;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            left: 40%;
+            top: 35%;
+        }
+        input {
+            padding: 12px;
+            border-radius: 10px;
+        }
+        button{
+            padding: 12px;
+            border-radius: 10px;
+            background-color: rgb(0, 183, 255);
+            color: white;
+        }
+        button:hover {
+         background-color: white;
+         color: black;
+         cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My To-Do List</h1>
+        <input type="text" id="To-Do-list" placeholder="Add a new tasks...">
+        <button>Add</button>
+    </div>
+    <script>
+      // Select elements
+const input = document.getElementById("To-Do-list");
+const addBtn = document.querySelector("button");
+
+// Create a UL element to hold the tasks
+const taskList = document.createElement("ul");
+document.querySelector(".container").appendChild(taskList);
+
+// Load saved tasks from local storage
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+// Display saved tasks when the page loads
+renderTasks();
+
+// Add button event listener
+addBtn.addEventListener("click", () => {
+  const taskText = input.value.trim();
+
+  if (taskText === "") {
+    alert("Please enter a task!");
+    return;
+  }
+
+  // Create task object
+  const newTask = { text: taskText, completed: false };
+  tasks.push(newTask);
+  updateLocalStorage();
+  renderTasks();
+  input.value = ""; // Clear input box
+});
+
+// Function to render all tasks
+function renderTasks() {
+  taskList.innerHTML = ""; // Clear list before rendering
+
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+    li.textContent = task.text;
+    li.style.listStyle = "none";
+    li.style.padding = "8px";
+    li.style.margin = "5px 0";
+    li.style.border = "1px solid lightgray";
+    li.style.borderRadius = "6px";
+    li.style.cursor = "pointer";
+
+    // If task is completed, style it
+    if (task.completed) {
+      li.style.textDecoration = "line-through";
+      li.style.color = "gray";
+    }
+
+    // Click to mark as complete
+    li.addEventListener("click", () => {
+      task.completed = !task.completed;
+      updateLocalStorage();
+      renderTasks();
+    });
+
+    // Delete button
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "X";
+    delBtn.style.marginLeft = "10px";
+    delBtn.style.backgroundColor = "red";
+    delBtn.style.color = "white";
+    delBtn.style.border = "none";
+    delBtn.style.borderRadius = "5px";
+    delBtn.style.cursor = "pointer";
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation(); // Prevent triggering complete toggle
+      tasks.splice(index, 1); // Remove the task
+      updateLocalStorage();
+      renderTasks();
+    });
+
+    li.appendChild(delBtn);
+    taskList.appendChild(li);
+  });
+}
+
+// Update local storage
+function updateLocalStorage() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+
+    </script>
+</body>
+</html>
